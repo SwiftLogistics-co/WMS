@@ -1,6 +1,5 @@
 package com.swiftlogistics.wms.controller;
 
-import com.swiftlogistics.wms.mock.MockWmsServer;
 import com.swiftlogistics.wms.service.KafkaProducerService;
 import com.swiftlogistics.wms.service.WmsTcpClientService;
 import lombok.RequiredArgsConstructor;
@@ -26,9 +25,6 @@ public class MonitoringController {
 
     private final WmsTcpClientService tcpClientService;
     private final KafkaProducerService kafkaProducerService;
-    
-    @Autowired(required = false)
-    private MockWmsServer mockWmsServer;
 
     /**
      * Health check endpoint for the entire system.
@@ -47,13 +43,6 @@ public class MonitoringController {
         boolean kafkaConnected = kafkaProducerService.testKafkaConnectivity();
         health.put("kafka_connection", kafkaConnected ? "UP" : "DOWN");
         overallHealth &= kafkaConnected;
-
-        // Check Mock WMS Server (if enabled)
-        if (mockWmsServer != null) {
-            boolean mockWmsRunning = mockWmsServer.isRunning();
-            health.put("mock_wms_server", mockWmsRunning ? "UP" : "DOWN");
-            health.put("mock_packages_count", mockWmsServer.getPackageCount());
-        }
 
         health.put("overall_status", overallHealth ? "UP" : "DOWN");
         health.put("timestamp", System.currentTimeMillis());
@@ -76,10 +65,6 @@ public class MonitoringController {
         Map<String, Object> components = new HashMap<>();
         components.put("wms_tcp_client", tcpClientService.testConnection() ? "CONNECTED" : "DISCONNECTED");
         components.put("kafka_producer", kafkaProducerService.testKafkaConnectivity() ? "CONNECTED" : "DISCONNECTED");
-        
-        if (mockWmsServer != null) {
-            components.put("mock_wms_server", mockWmsServer.isRunning() ? "RUNNING" : "STOPPED");
-        }
         
         status.put("components", components);
 

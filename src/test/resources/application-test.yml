@@ -4,7 +4,7 @@ spring:
     name: wms-adapter-service-test
 
   datasource:
-    url: jdbc:h2:mem:testdb
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
     username: sa
     password: 
@@ -16,26 +16,30 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
-    show-sql: true
+    show-sql: false
     database-platform: org.hibernate.dialect.H2Dialect
 
+  # Disable Kafka for tests
   kafka:
-    bootstrap-servers: localhost:19092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-    consumer:
-      group-id: wms-adapter-test-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: "*"
+    enabled: false
+    
+  # Disable Redis for tests  
+  redis:
+    enabled: false
+    
+  # Disable security for tests
+  security:
+    enabled: false
 
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+
+# Disable external services for testing
 wms:
-  mock:
-    enabled: true
   legacy:
+    enabled: false
     host: localhost
     port: 8889
     connection-timeout: 2000
@@ -43,10 +47,16 @@ wms:
     max-retries: 1
     retry-delay: 500
   kafka:
+    enabled: false
     topics:
       warehouse-events: test-warehouse-events
       package-status: test-package-status
       dispatch-events: test-dispatch-events
+
+# Disable management endpoints for tests
+management:
+  endpoints:
+    enabled-by-default: false
 
 logging:
   level:

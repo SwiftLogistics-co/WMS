@@ -27,6 +27,15 @@ public class OrderDto {
     @JsonProperty("customer_id")
     private String customerId;
 
+    @JsonProperty("route_id")
+    private String routeId;
+
+    @JsonProperty("product")
+    private String product;
+
+    @JsonProperty("quantity")
+    private Integer quantity;
+
     @JsonProperty("origin")
     private String origin;
 

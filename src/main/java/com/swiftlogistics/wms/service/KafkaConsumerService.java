@@ -1,8 +1,11 @@
 package com.swiftlogistics.wms.service;
 
 import com.swiftlogistics.wms.dto.OrderDto;
+import com.swiftlogistics.wms.model.Order;
+import com.swiftlogistics.wms.model.OrderStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.kafka.support.KafkaHeaders;
@@ -13,13 +16,15 @@ import org.springframework.stereotype.Service;
 /**
  * Service for consuming messages from Kafka topics.
  * Handles incoming orders and other events from the ESB.
+ * Only enabled when Kafka is not explicitly disabled.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "spring.kafka.enabled", havingValue = "true", matchIfMissing = true)
 public class KafkaConsumerService {
 
-    private final PackageTrackingService packageTrackingService;
+    private final OrderService orderService;
 
     /**
      * Consume new order messages from the orders topic.
@@ -32,30 +37,35 @@ public class KafkaConsumerService {
                             @Header(KafkaHeaders.OFFSET) long offset,
                             Acknowledgment acknowledgment) {
         
-        log.info("Received order from Kafka - Topic: {}, Partition: {}, Offset: {}, Order ID: {}, Tracking ID: {}",
-                topic, partition, offset, orderDto.getOrderId(), orderDto.getTrackingId());
+        log.info("Received order from Kafka - Topic: {}, Partition: {}, Offset: {}, Order ID: {}",
+                topic, partition, offset, orderDto.getOrderId());
         
         try {
             // Validate order data
-            if (orderDto.getOrderId() == null || orderDto.getTrackingId() == null) {
-                log.error("Invalid order received - missing order ID or tracking ID: {}", orderDto);
+            if (orderDto.getOrderId() == null) {
+                log.error("Invalid order received - missing order ID: {}", orderDto);
                 acknowledgment.acknowledge();
                 return;
             }
             
-            // Process the order
-            packageTrackingService.processNewOrder(orderDto)
-                    .thenRun(() -> {
-                        log.info("Successfully processed order: {}", orderDto.getOrderId());
-                        acknowledgment.acknowledge();
-                    })
-                    .exceptionally(ex -> {
-                        log.error("Failed to process order: {}", orderDto.getOrderId(), ex);
-                        // In a production system, you might want to send to a dead letter queue
-                        // For now, we'll acknowledge to prevent infinite retries
-                        acknowledgment.acknowledge();
-                        return null;
-                    });
+            // Process the order - convert DTO to entity with new Supabase structure
+            Order order = Order.builder()
+                    .clientId(orderDto.getCustomerId())
+                    .routeId(orderDto.getRouteId())
+                    .product(orderDto.getProduct())
+                    .quantity(orderDto.getQuantity() != null ? orderDto.getQuantity() : 1)
+                    .address(orderDto.getDestination())
+                    .status(OrderStatus.PENDING) // Default status for new orders
+                    .build();
+                    
+            try {
+                Order processedOrder = orderService.createOrder(order);
+                log.info("Successfully processed order: {}", processedOrder.getId());
+                acknowledgment.acknowledge();
+            } catch (Exception ex) {
+                log.error("Failed to process order: {}", orderDto.getOrderId(), ex);
+                acknowledgment.acknowledge();
+            }
                     
         } catch (Exception e) {
             log.error("Error processing order message: {}", orderDto.getOrderId(), e);
@@ -107,14 +117,18 @@ public class KafkaConsumerService {
         
         try {
             // Parse cancellation message
-            // Expected format: "trackingId:reason" or JSON
+            // Expected format: "orderId:reason" or JSON
             String[] parts = cancellationMessage.split(":", 2);
             if (parts.length >= 1) {
-                String trackingId = parts[0];
-                String reason = parts.length > 1 ? parts[1] : "Order cancelled";
-                
-                packageTrackingService.cancelOrder(trackingId, reason);
-                log.info("Successfully processed order cancellation for tracking ID: {}", trackingId);
+                try {
+                    Long orderId = Long.parseLong(parts[0]);
+                    
+                    // Update order status to cancelled (using RETURN as closest enum equivalent)
+                    orderService.updateOrderStatus(orderId, OrderStatus.RETURN);
+                    log.info("Successfully processed order cancellation for order ID: {}", orderId);
+                } catch (NumberFormatException e) {
+                    log.error("Invalid order ID format in cancellation message: {}", parts[0]);
+                }
             } else {
                 log.warn("Invalid cancellation message format: {}", cancellationMessage);
             }

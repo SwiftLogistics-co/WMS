@@ -1,10 +1,10 @@
 package com.swiftlogistics.wms.service;
 
 import com.swiftlogistics.wms.config.WmsProperties;
-import com.swiftlogistics.wms.dto.PackageStatusDto;
 import com.swiftlogistics.wms.dto.WarehouseEventDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.scheduling.annotation.Async;
@@ -15,35 +15,16 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Service for publishing messages to Kafka topics.
  * Handles package status updates and warehouse events.
+ * Only enabled when Kafka is not explicitly disabled.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "spring.kafka.enabled", havingValue = "true", matchIfMissing = true)
 public class KafkaProducerService {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final WmsProperties wmsProperties;
-
-    /**
-     * Publish a package status update to Kafka.
-     */
-    @Async("kafkaTaskExecutor")
-    public CompletableFuture<Void> publishPackageStatus(PackageStatusDto packageStatus) {
-        String topic = wmsProperties.getKafka().getTopics().getPackageStatus();
-        String key = packageStatus.getTrackingId();
-        
-        log.info("Publishing package status update for tracking ID: {} to topic: {}", 
-                key, topic);
-        
-        return kafkaTemplate.send(topic, key, packageStatus)
-                .thenAccept(result -> {
-                    log.debug("Package status published successfully: {}", result.getRecordMetadata());
-                })
-                .exceptionally(ex -> {
-                    log.error("Failed to publish package status for tracking ID: {}", key, ex);
-                    return null;
-                });
-    }
 
     /**
      * Publish a warehouse event to Kafka.

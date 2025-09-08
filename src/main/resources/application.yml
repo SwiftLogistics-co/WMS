@@ -3,9 +3,9 @@ spring:
     name: wms-adapter-service
 
   datasource:
-    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/${POSTGRES_DB:swiftlog}
-    username: ${POSTGRES_USER:postgres}
-    password: ${POSTGRES_PASSWORD:example}
+    url: jdbc:postgresql://${POSTGRES_HOST:aws-1-us-east-2.pooler.supabase.com}:${POSTGRES_PORT:5432}/${POSTGRES_DB:postgres}?sslmode=require
+    username: ${POSTGRES_USER:postgres.xjvgajcnwhrphnxiennp}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -56,8 +56,6 @@ spring:
 
 # WMS Adapter specific configuration
 wms:
-  mock:
-    enabled: ${WMS_MOCK_ENABLED:true}
   legacy:
     host: ${WMS_LEGACY_HOST:localhost}
     port: ${WMS_LEGACY_PORT:8888}
@@ -148,11 +146,6 @@ keycloak:
   realm: swiftlogic
   url: ${KEYCLOAK_URL:http://keycloak:8080}
   client-id: wms-adapter
-
-# Mock WMS Server Configuration
-mock-wms:
-  host: ${MOCK_WMS_HOST:localhost}
-  port: ${MOCK_WMS_PORT:9999}
 
 # ----------------------------
 # Test profile configuration
