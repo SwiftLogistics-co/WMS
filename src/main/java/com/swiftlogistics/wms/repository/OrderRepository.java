@@ -17,12 +17,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     /**
      * Find orders by client ID.
      */
-    List<Order> findByClientId(String clientId);
+    List<Order> findByClientId(Integer clientId);
 
     /**
      * Find orders by route ID.
      */
-    List<Order> findByRouteId(String routeId);
+    List<Order> findByRouteId(Integer routeId);
 
     /**
      * Find orders by status.
@@ -32,12 +32,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     /**
      * Find orders by client ID and status.
      */
-    List<Order> findByClientIdAndStatus(String clientId, OrderStatus status);
+    List<Order> findByClientIdAndStatus(Integer clientId, OrderStatus status);
 
     /**
      * Find orders by route ID and status.
      */
-    List<Order> findByRouteIdAndStatus(String routeId, OrderStatus status);
+    List<Order> findByRouteIdAndStatus(Integer routeId, OrderStatus status);
 
     /**
      * Count orders by status.

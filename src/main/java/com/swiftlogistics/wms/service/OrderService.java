@@ -31,7 +31,7 @@ public class OrderService {
         
         // Set default status if not provided
         if (order.getStatus() == null) {
-            order.setStatus(OrderStatus.PENDING);
+            order.setStatus("pending");
         }
         
         Order savedOrder = orderRepository.save(order);
@@ -52,11 +52,11 @@ public class OrderService {
      * Update order status.
      */
     @Transactional
-    public Order updateOrderStatus(Long orderId, OrderStatus status) {
+    public Order updateOrderStatus(Long orderId, String status) {
         log.info("Updating order {} status to: {}", orderId, status);
         
         Order order = getOrderById(orderId);
-        OrderStatus oldStatus = order.getStatus();
+        String oldStatus = order.getStatus();
         
         order.setStatus(status);
         Order updatedOrder = orderRepository.save(order);
@@ -102,7 +102,7 @@ public class OrderService {
     /**
      * Get orders by client ID.
      */
-    public List<Order> getOrdersByClientId(String clientId) {
+    public List<Order> getOrdersByClientId(Integer clientId) {
         log.debug("Retrieving orders for client: {}", clientId);
         return orderRepository.findByClientId(clientId);
     }
@@ -110,7 +110,7 @@ public class OrderService {
     /**
      * Get orders by route ID.
      */
-    public List<Order> getOrdersByRouteId(String routeId) {
+    public List<Order> getOrdersByRouteId(Integer routeId) {
         log.debug("Retrieving orders for route: {}", routeId);
         return orderRepository.findByRouteId(routeId);
     }
@@ -126,7 +126,7 @@ public class OrderService {
     /**
      * Get orders by client and status.
      */
-    public List<Order> getOrdersByClientAndStatus(String clientId, OrderStatus status) {
+    public List<Order> getOrdersByClientAndStatus(Integer clientId, OrderStatus status) {
         log.debug("Retrieving orders for client {} with status: {}", clientId, status);
         return orderRepository.findByClientIdAndStatus(clientId, status);
     }
@@ -134,7 +134,7 @@ public class OrderService {
     /**
      * Get orders by route and status.
      */
-    public List<Order> getOrdersByRouteAndStatus(String routeId, OrderStatus status) {
+    public List<Order> getOrdersByRouteAndStatus(Integer routeId, OrderStatus status) {
         log.debug("Retrieving orders for route {} with status: {}", routeId, status);
         return orderRepository.findByRouteIdAndStatus(routeId, status);
     }

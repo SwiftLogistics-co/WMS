@@ -28,13 +28,13 @@ public class Order {
      * Client identifier
      */
     @Column(name = "client_id", nullable = false)
-    private String clientId;
+    private Integer clientId;
 
     /**
      * Route identifier for delivery
      */
     @Column(name = "route_id")
-    private String routeId;
+    private Integer routeId;
 
     /**
      * Product information/description
@@ -51,9 +51,8 @@ public class Order {
     /**
      * Current order status using enum
      */
-    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private OrderStatus status;
+    private String status;
 
     /**
      * Delivery address
@@ -67,13 +66,12 @@ public class Order {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
-        if (status == null) {
-            status = OrderStatus.PENDING;
-        }
+
     }
 }
