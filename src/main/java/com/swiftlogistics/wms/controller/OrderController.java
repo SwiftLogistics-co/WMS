@@ -46,14 +46,15 @@ public class OrderController {
     /**
      * Update order status.
      */
-    @PutMapping("/{id}/status")
+    @PutMapping("/{id}/{status}")
     public ResponseEntity<Order> updateOrderStatus(
             @PathVariable Long id,
-            @RequestParam OrderStatus status) {
+            @PathVariable String status) {
         Order updatedOrder = orderService.updateOrderStatus(id, status);
         log.info("Order status updated: {} -> {}", id, status);
         return ResponseEntity.ok(updatedOrder);
     }
+
 
     /**
      * Update order details.
@@ -71,7 +72,7 @@ public class OrderController {
      * Get orders by client ID.
      */
     @GetMapping("/client/{clientId}")
-    public ResponseEntity<List<Order>> getOrdersByClientId(@PathVariable String clientId) {
+    public ResponseEntity<List<Order>> getOrdersByClientId(@PathVariable Integer clientId) {
         List<Order> orders = orderService.getOrdersByClientId(clientId);
         return ResponseEntity.ok(orders);
     }
@@ -80,7 +81,7 @@ public class OrderController {
      * Get orders by route ID.
      */
     @GetMapping("/route/{routeId}")
-    public ResponseEntity<List<Order>> getOrdersByRouteId(@PathVariable String routeId) {
+    public ResponseEntity<List<Order>> getOrdersByRouteId(@PathVariable Integer routeId) {
         List<Order> orders = orderService.getOrdersByRouteId(routeId);
         return ResponseEntity.ok(orders);
     }
@@ -99,7 +100,7 @@ public class OrderController {
      */
     @GetMapping("/client/{clientId}/status/{status}")
     public ResponseEntity<List<Order>> getOrdersByClientAndStatus(
-            @PathVariable String clientId,
+            @PathVariable Integer clientId,
             @PathVariable OrderStatus status) {
         List<Order> orders = orderService.getOrdersByClientAndStatus(clientId, status);
         return ResponseEntity.ok(orders);
@@ -110,7 +111,7 @@ public class OrderController {
      */
     @GetMapping("/route/{routeId}/status/{status}")
     public ResponseEntity<List<Order>> getOrdersByRouteAndStatus(
-            @PathVariable String routeId,
+            @PathVariable Integer routeId,
             @PathVariable OrderStatus status) {
         List<Order> orders = orderService.getOrdersByRouteAndStatus(routeId, status);
         return ResponseEntity.ok(orders);

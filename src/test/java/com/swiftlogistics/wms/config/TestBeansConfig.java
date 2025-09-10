@@ -1,6 +1,5 @@
 package com.swiftlogistics.wms.config;
 
-import com.swiftlogistics.wms.service.KafkaProducerService;
 import com.swiftlogistics.wms.service.WmsTcpClientService;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.TestConfiguration;
